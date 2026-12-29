@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SezanMC Launcher</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+        body {
+            background: linear-gradient(rgba(10, 12, 18, 0.75), rgba(10, 12, 18, 0.90)), url('img/lobi.jpg') center/cover no-repeat;
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 35px;
+        }
+        .header { display: flex; align-items: center; justify-content: space-between; }
+        .brand { display: flex; align-items: center; gap: 15px; }
+        .brand img { width: 58px; height: 58px; border-radius: 12px; }
+        .brand h1 { font-size: 26px; letter-spacing: 1px; color: #ffae00; }
+        .server-badge {
+            background: rgba(255, 174, 0, 0.15);
+            border: 1px solid #ffae00;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #ffae00;
+            font-weight: bold;
+        }
+        .center-box {
+            background: rgba(20, 24, 34, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 30px;
+            width: 420px;
+            margin: 0 auto;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+        .box-title { text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 20px; color: #ffae00; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 13px; color: #bbb; margin-bottom: 6px; }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(0,0,0,0.45);
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        .input-group input:focus { border-color: #ffae00; }
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #ffae00, #ff7b00);
+            border: none;
+            border-radius: 10px;
+            color: #111;
+            font-size: 17px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            margin-top: 5px;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 174, 0, 0.4); }
+        .btn-primary:disabled { background: #555; color: #999; cursor: not-allowed; transform: none; box-shadow: none; }
+        .register-link {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #aaa;
+        }
+        .register-link a { color: #ffae00; text-decoration: none; font-weight: bold; cursor: pointer; }
+        .register-link a:hover { text-decoration: underline; }
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #ff5555;
+            color: #ff5555;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .footer { text-align: center; }
+        .status-text { font-size: 13px; color: #ddd; margin-bottom: 8px; min-height: 18px; }
+        .progress-bar { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: #ffae00; transition: width 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="brand">
+            <img src="img/logo.png" alt="Logo">
+            <div>
+                <h1>SEZANMC</h1>
+                <span style="font-size: 12px; color: #aaa;">Sürüm: 1.20.1 • Resmi Başlatıcı</span>
+            </div>
+        </div>
+        <div class="server-badge">● 91.197.6.134:22396</div>
+    </div>
+
+    <!-- 1. EKRAN: GİRİŞ YAP -->
+    <div class="center-box" id="loginBox">
+        <div class="box-title">OYUNCU GİRİŞİ</div>
+        <div class="input-group">
+            <label>Kullanıcı Adı</label>
+            <input type="text" id="loginUser" placeholder="Sitedeki kullanıcı adınız" maxlength="16">
+        </div>
+        <div class="input-group">
+            <label>Şifre</label>
+            <input type="password" id="loginPass" placeholder="••••••••">
+        </div>
+        <button class="btn-primary" id="loginBtn" onclick="loginAccount()">GİRİŞ YAP</button>
+        <div class="register-link">
+            Hesabın yok mu? <a onclick="openRegisterSite()">Siteden Kayıt Ol</a>
+        </div>
+    </div>
+
+    <!-- 2. EKRAN: OYNA (Giriş Başarılı Olunca Açılır) -->
+    <div class="center-box" id="playBox" style="display: none;">
+        <div class="box-title" id="welcomeTitle">Hoş Geldin!</div>
+        <div class="input-group">
+            <label>RAM Miktarı (Bellek)</label>
+            <select id="ram">
+                <option value="2">2 GB RAM (Düşük Sistem)</option>
+                <option value="4" selected>4 GB RAM (Önerilen)</option>
+                <option value="6">6 GB RAM (Yüksek Performans)</option>
+                <option value="8">8 GB RAM (Maksimum)</option>
+            </select>
+        </div>
+        <button class="btn-primary" id="playBtn" onclick="startGame()">OYNA</button>
+        <button class="logout-btn" onclick="logoutAccount()">Hesaptan Çıkış Yap</button>
+    </div>
+
+    <div class="footer">
+        <div class="status-text" id="statusText">Devam etmek için SezanMC hesabınızla giriş yapın.</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <script>
+        const { ipcRenderer, shell } = require('electron');
+
+        // SUPABASE BAĞLANTISI
+        const SUPABASE_URL = 'https://ebflujdgeffdvujxiorh.supabase.co/rest/v1/';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImViZmx1amRnZWZmZHZ1anhpb3JoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDI2NjMsImV4cCI6MjExNDExODY2M30.PLV09rxV1qXXb9W1mk0I6xU10LxWH7spMYmJxFM_kcA';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // RENDER SİTE ADRESİNİ BURAYA YAZ:
+        const REGISTER_URL = 'https://onrender.com';
+
+        const loginBox = document.getElementById('loginBox');
+        const playBox = document.getElementById('playBox');
+        const statusText = document.getElementById('statusText');
+        const progressFill = document.getElementById('progressFill');
+        const playBtn = document.getElementById('playBtn');
+        const loginBtn = document.getElementById('loginBtn');
+
+        let currentUsername = localStorage.getItem('sezan_logged_user') || '';
+
+        if (currentUsername) {
+            showPlayScreen(currentUsername);
+        }
+
+        function openRegisterSite() {
+            shell.openExternal(REGISTER_URL);
+        }
+
+        async function loginAccount() {
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value;
+
+            if (user.length < 3 || pass.length < 6) {
+                statusText.innerText = 'Hata: Kullanıcı adı en az 3, şifre en az 6 karakter olmalı!';
+                statusText.style.color = '#ff5555';
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.innerText = 'KONTROL EDİLİYOR...';
+            statusText.innerText = 'Hesap doğrulanıyor...';
+            statusText.style.color = '#ffae00';
+
+            const emailFormat = user.toLowerCase() + '@sezanmc.com';
+            const { data, error } = await sb.auth.signInWithPassword({
+                email: emailFormat,
+                password: pass
+            });
+
+            loginBtn.disabled = false;
+            loginBtn.innerText = 'GİRİŞ YAP';
+
+            if (error) {
+                statusText.innerText = 'Giriş Başarısız: Kullanıcı adı veya şifre hatalı!';
+                statusText.style.color = '#ff5555';
+                return;
+            }
+
+            currentUsername = user;
+            localStorage.setItem('sezan_logged_user', user);
+            showPlayScreen(user);
+        }
+
+        function showPlayScreen(username) {
+            loginBox.style.display = 'none';
+            playBox.style.display = 'block';
+            document.getElementById('welcomeTitle').innerText = 'Hoş Geldin, ' + username + '!';
+            statusText.innerText = 'Giriş başarılı. Oynamaya hazırsın!';
+            statusText.style.color = '#4ade80';
+        }
+
+        async function logoutAccount() {
+            await sb.auth.signOut();
+            localStorage.removeItem('sezan_logged_user');
+            currentUsername = '';
+            playBox.style.display = 'none';
+            loginBox.style.display = 'block';
+            statusText.innerText = 'Çıkış yapıldı.';
+            statusText.style.color = '#ddd';
+        }
+
+        function startGame() {
+            const ram = document.getElementById('ram').value;
+            playBtn.disabled = true;
+            playBtn.innerText = 'BAŞLATILIYOR...';
+            statusText.style.color = '#ffae00';
+
+            ipcRenderer.send('launch-game', { username: currentUsername, ram: ram });
+        }
+
+        ipcRenderer.on('launch-status', (e, msg) => { statusText.innerText = msg; });
+        ipcRenderer.on('launch-progress', (e, data) => {
+            statusText.innerText = `İndiriliyor (${data.type}): %${data.percent}`;
+            progressFill.style.width = data.percent + '%';
+        });
+        ipcRenderer.on('launch-closed', () => {
+            playBtn.disabled = false;
